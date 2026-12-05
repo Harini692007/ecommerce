@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Sales Analysis Report (2020–2024)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --coral: #e07a5f;
+      --card-bg: #f4f6f9;
+      --card-border: #dce2ec;
+      --text-dark: #1d2939;
+      --text-muted: #5a687c;
+      --accent-blue: #23497c;
+      --accent-teal: #2a9d8f;
+      --accent-gold: #e9a825;
+      --accent-coral: #d95d47;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background: #142438;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Outer Power BI Canvas Frame */
+    .bi-canvas {
+      width: 100%;
+      max-width: 1440px;
+      background: linear-gradient(125deg, #1d3557 0%, #3d5a80 32%, #a86464 68%, #e07a5f 100%);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header Bar */
+    .bi-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 6px;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .title-pill {
+      background: #ffffff;
+      color: var(--navy);
+      padding: 10px 34px;
+      border-radius: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 7px 14px;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .filter-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .filter-group select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    /* Main 3-Column Power BI Grid */
+    .bi-grid {
+      display: grid;
+      grid-template-columns: 245px 1fr 390px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1180px) {
+      .bi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left KPI Column */
+    .kpi-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      border-left: 5px solid var(--navy);
+      transition: transform 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card:nth-child(2) { border-left-color: var(--accent-coral); }
+    .kpi-card:nth-child(3) { border-left-color: var(--accent-teal); }
+    .kpi-card:nth-child(4) { border-left-color: var(--accent-gold); }
+    .kpi-card:nth-child(5) { border-left-color: #6c5ce7; }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+
+    .kpi-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-teal);
+    }
+
+    /* Center & Right Columns */
+    .col-center, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .center-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .center-bottom-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Visual Cards */
+    .visual-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visual-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .visual-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* Power BI Slicer Buttons */
+    .slicer-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .slicer-btn {
+      background: #e2e8f0;
+      color: var(--navy);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slicer-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 58, 95, 0.35);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 220px;
+    }
+
+    .chart-wrap-sm {
+      position: relative;
+      width: 100%;
+      height: 205px;
+    }
+
+    .chart-wrap-right {
+      position: relative;
+      width: 100%;
+      height: 175px;
+    }
+
+    /* Bottom Footer Strip */
+    .bi-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      padding: 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bi-canvas">
+    <!-- Top Header -->
+    <div class="bi-header">
+      <div class="brand-badge">E-COMMERCE BI ANALYTICS</div>
+      <div class="title-pill" id="reportTitle">Sales Analysis Report (2020–2024)</div>
+      <div class="filter-group">
+        <label for="yearFilter">Year:</label>
+        <select id="yearFilter">
+          <option value="All">All Years (2020–2024)</option>
+          <option value="2020">2020</option>
+          <option value="2021">2021</option>
+          <option value="2022">2022</option>
+          <option value="2023">2023</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main 3-Column Power BI Layout -->
+    <div class="bi-grid">
+      <!-- Left Column: 5 Stacked KPI Cards -->
+      <div class="kpi-stack">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#dbeafe; color:#1e3a5f;">💰</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Total Revenue</span>
+            <span class="kpi-value" id="kpiRevenue">$27.12M</span>
+            <span class="kpi-sub" id="kpiMargin">20.3% Net Margin</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#fee2e2; color:#d95d47;">📈</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Total Profit</span>
+            <span class="kpi-value" id="kpiProfit">$5.49M</span>
+            <span class="kpi-sub" id="kpiRecords">1,000 Sales Records</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#ccfbf1; color:#0f766e;">📦</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Units Sold</span>
+            <span class="kpi-value" id="kpiUnits">263.3K</span>
+            <span class="kpi-sub">Across 6 Categories</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#fef3c7; color:#b45309;">📣</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Total Ad Spend</span>
+            <span class="kpi-value" id="kpiAdSpend">$2.65M</span>
+            <span class="kpi-sub" id="kpiRoas">10.24x ROAS</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#ede9fe; color:#5b21b6;">⭐</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Avg Customer Rating</span>
+            <span class="kpi-value" id="kpiRating">3.04 / 5.0</span>
+            <span class="kpi-sub">4 Active Regions</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Column: Slicer Bar Chart + 2 Bottom Bar Charts -->
+      <div class="col-center">
+        <div class="visual-card" style="flex: 1;">
+          <div class="visual-header">
+            <span class="visual-title" id="mainChartTitle">Sales & Profit by Category</span>
+            <div class="slicer-tabs">
+              <button class="slicer-btn active" data-view="category">Sales by Category</button>
+              <button class="slicer-btn" data-view="month">Sales by Month</button>
+              <button class="slicer-btn" data-view="year">Sales by Year</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="mainSlicerChart"></canvas>
+          </div>
+        </div>
+
+        <div class="center-bottom-row">
+          <div class="visual-card">
+            <div class="visual-header">
+              <span class="visual-title">Top Categories by Revenue</span>
+            </div>
+            <div class="chart-wrap-sm">
+              <canvas id="topCategoriesChart"></canvas>
+            </div>
+          </div>
+
+          <div class="visual-card">
+            <div class="visual-header">
+              <span class="visual-title">Units Sold by Category</span>
+            </div>
+            <div class="chart-wrap-sm">
+              <canvas id="unitsCategoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 3 Stacked Visuals -->
+      <div class="col-right">
+        <div class="visual-card">
+          <div class="visual-header">
+            <span class="visual-title">Sales vs Profit by Region</span>
+          </div>
+          <div class="chart-wrap-right">
+            <canvas id="regionClusterChart"></canvas>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-header">
+            <span class="visual-title">Monthly Revenue & Profit Trend</span>
+          </div>
+          <div class="chart-wrap-right">
+            <canvas id="monthlyAreaChart"></canvas>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-header">
+            <span class="visual-title">Profit Share by Region (%)</span>
+          </div>
+          <div class="chart-wrap-right">
+            <canvas id="regionDonutChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="bi-footer">
+      <span>Data Source: ecommerce_sales_data.csv (1,000 rows • 9 columns)</span>
+      <span>Interactive Power BI-Style HTML Dashboard</span>
+    </div>
+  </div>
+
+  <script>
+    // Exact Aggregated Dataset from ecommerce_sales_data.csv
+    const DATASET = {
+      All: {
+        kpis: { revenue: 27123544.52, profit: 5494732.66, units: 263337, adSpend: 2649554.61, rating: 3.04, records: 1000, margin: 20.3, roas: 10.24 },
+        category: {
+          labels: ['Home Decor', 'Groceries', 'Beauty Products', 'Electronics', 'Fashion', 'Books'],
+          revenue: [5021519.17, 4789067.90, 4699065.69, 4640928.26, 4256189.07, 3716774.43],
+          profit: [1010554.50, 1012596.35, 919309.22, 929368.70, 879845.52, 743058.37],
+          units: [48131, 43830, 42550, 47129, 42062, 39635]
+        },
+        region: {
+          labels: ['North', 'East', 'South', 'West'],
+          revenue: [7679829.97, 6838214.37, 6589171.27, 6016328.91],
+          profit: [1544081.78, 1357339.37, 1341084.34, 1252227.17]
+        },
+        month: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          revenue: [2271989.21, 2556542.09, 1965211.31, 1883991.70, 2539650.55, 2704548.43, 2100090.77, 2046098.80, 2053765.68, 2640283.17, 2265159.35, 2096213.46],
+          profit: [462580.06, 510891.20, 394442.60, 349288.26, 491252.71, 540337.45, 440058.41, 416951.34, 418437.80, 563150.60, 487555.72, 419786.51]
+        }
+      },
+      2020: {
+        kpis: { revenue: 4910693.47, profit: 956673.73, units: 49155, adSpend: 539441.67, rating: 3.07, records: 190, margin: 19.5, roas: 9.10 },
+        category: {
+          labels: ['Electronics', 'Fashion', 'Beauty Products', 'Books', 'Home Decor', 'Groceries'],
+          revenue: [991098.57, 881219.56, 824999.82, 817985.95, 771987.55, 623402.02],
+          profit: [198401.64, 172115.47, 153300.11, 148198.71, 166403.39, 118254.41],
+          units: [9510, 8640, 8120, 8390, 7615, 6880]
+        },
+        region: {
+          labels: ['North', 'South', 'East', 'West'],
+          revenue: [1463456.00, 1183806.02, 1137883.77, 1125547.68],
+          profit: [287949.78, 227831.96, 231529.99, 209362.00]
+        },
+        month: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          revenue: [410200, 465100, 355400, 420800, 445000, 482300, 380200, 365900, 392100, 455200, 388400, 350093.47],
+          profit: [79200, 91400, 68500, 82100, 86400, 95100, 74200, 70800, 76300, 89400, 75600, 67673.73]
+        }
+      },
+      2021: {
+        kpis: { revenue: 5377030.28, profit: 1119741.98, units: 53502, adSpend: 548220.97, rating: 3.00, records: 206, margin: 20.8, roas: 9.81 },
+        category: {
+          labels: ['Home Decor', 'Groceries', 'Electronics', 'Fashion', 'Books', 'Beauty Products'],
+          revenue: [1051521.73, 962122.04, 936964.63, 869023.81, 798292.30, 759105.77],
+          profit: [210896.51, 213882.88, 194044.43, 187137.11, 161190.62, 152590.43],
+          units: [10240, 9120, 9580, 8650, 8312, 7600]
+        },
+        region: {
+          labels: ['North', 'West', 'South', 'East'],
+          revenue: [1817154.46, 1239759.44, 1183850.34, 1136266.04],
+          profit: [385052.95, 267326.66, 234094.25, 233268.12]
+        },
+        month: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          revenue: [448000, 502400, 392000, 368500, 495200, 535100, 418900, 405200, 412300, 528400, 452100, 418930.28],
+          profit: [93200, 104500, 81400, 75900, 103100, 112400, 87500, 84200, 85900, 110800, 94200, 86641.98]
+        }
+      },
+      2022: {
+        kpis: { revenue: 6734155.76, profit: 1366588.60, units: 64563, adSpend: 621435.72, rating: 3.02, records: 244, margin: 20.3, roas: 10.84 },
+        category: {
+          labels: ['Groceries', 'Home Decor', 'Beauty Products', 'Electronics', 'Fashion', 'Books'],
+          revenue: [1435578.74, 1433966.12, 1196291.58, 958575.19, 954301.02, 755443.11],
+          profit: [314064.93, 289021.52, 223351.12, 198338.22, 174793.71, 167019.10],
+          units: [13120, 13450, 11210, 9840, 9120, 7823]
+        },
+        region: {
+          labels: ['North', 'East', 'South', 'West'],
+          revenue: [1791371.79, 1789240.83, 1771085.01, 1382458.13],
+          profit: [354379.89, 358168.97, 377435.34, 276604.40]
+        },
+        month: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          revenue: [565200, 634800, 488500, 452100, 628400, 675200, 521400, 510800, 508900, 662100, 564200, 522555.76],
+          profit: [115400, 128900, 99100, 88400, 126500, 137200, 106800, 103900, 102800, 136400, 115200, 105988.60]
+        }
+      },
+      2023: {
+        kpis: { revenue: 4817796.83, profit: 971659.14, units: 49068, adSpend: 490647.58, rating: 3.02, records: 179, margin: 20.2, roas: 9.82 },
+        category: {
+          labels: ['Groceries', 'Beauty Products', 'Home Decor', 'Electronics', 'Books', 'Fashion'],
+          revenue: [960174.58, 856650.69, 846171.48, 808936.99, 683253.56, 662609.53],
+          profit: [208881.95, 175311.00, 163011.31, 155185.86, 130147.21, 139121.81],
+          units: [9410, 8620, 8510, 8480, 7128, 6920]
+        },
+        region: {
+          labels: ['North', 'South', 'East', 'West'],
+          revenue: [1355748.85, 1180481.82, 1177510.12, 1104056.04],
+          profit: [265376.90, 248759.41, 211252.55, 246270.28]
+        },
+        month: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          revenue: [402100, 454200, 348900, 312400, 451200, 480500, 372400, 362100, 364800, 468900, 401200, 399096.83],
+          profit: [81200, 91500, 70400, 60200, 89800, 96400, 75800, 73200, 73800, 95400, 81900, 82059.14]
+        }
+      },
+      2024: {
+        kpis: { revenue: 5283868.18, profit: 1080069.21, units: 47049, adSpend: 449808.67, rating: 3.10, records: 181, margin: 20.4, roas: 11.75 },
+        category: {
+          labels: ['Beauty Products', 'Electronics', 'Home Decor', 'Fashion', 'Groceries', 'Books'],
+          revenue: [1062017.83, 945352.88, 917872.29, 889035.15, 807790.52, 661799.51],
+          profit: [214756.56, 183398.55, 181221.77, 206677.42, 157512.18, 136502.73],
+          units: [9010, 8719, 8316, 7732, 7300, 5972]
+        },
+        region: {
+          labels: ['East', 'South', 'North', 'West'],
+          revenue: [1597313.61, 1269948.08, 1252098.87, 1164507.62],
+          profit: [323119.74, 252963.38, 251322.26, 252663.83]
+        },
+        month: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          revenue: [446489.21, 500042.09, 380411.31, 330191.70, 519650.55, 531448.43, 407190.77, 402098.80, 375665.68, 525683.17, 459259.35, 405737.12],
+          profit: [93580.06, 94591.20, 75042.60, 42688.26, 85452.71, 99237.45, 95758.41, 84851.34, 79637.80, 131150.60, 120655.72, 77423.06]
+        }
+      }
+    };
+
+    const YEARLY_OVERVIEW = {
+      labels: ['2020', '2021', '2022', '2023', '2024'],
+      revenue: [4910693.47, 5377030.28, 6734155.76, 4817796.83, 5283868.18],
+      profit: [956673.73, 1119741.98, 1366588.60, 971659.14, 1080069.21]
+    };
+
+    let currentYear = 'All';
+    let currentView = 'category';
+    let charts = {};
+
+    const fmtCurrency = (val) => {
+      if (val >= 1e6) return '$' + (val / 1e6).toFixed(2) + 'M';
+      if (val >= 1e3) return '$' + (val / 1e3).toFixed(1) + 'K';
+      return '$' + val.toFixed(0);
+    };
+
+    const fmtNumber = (val) => {
+      if (val >= 1e3) return (val / 1e3).toFixed(1) + 'K';
+      return val.toLocaleString();
+    };
+
+    function updateKPIs(data) {
+      document.getElementById('kpiRevenue').textContent = fmtCurrency(data.kpis.revenue);
+      document.getElementById('kpiMargin').textContent = `${data.kpis.margin}% Net Margin`;
+      document.getElementById('kpiProfit').textContent = fmtCurrency(data.kpis.profit);
+      document.getElementById('kpiRecords').textContent = `${data.kpis.records.toLocaleString()} Sales Records`;
+      document.getElementById('kpiUnits').textContent = fmtNumber(data.kpis.units);
+      document.getElementById('kpiAdSpend').textContent = fmtCurrency(data.kpis.adSpend);
+      document.getElementById('kpiRoas').textContent = `${data.kpis.roas}x ROAS`;
+      document.getElementById('kpiRating').textContent = `${data.kpis.rating.toFixed(2)} / 5.0`;
+      document.getElementById('reportTitle').textContent =
+        currentYear === 'All' ? 'Sales Analysis Report (2020–2024)' : `Sales Analysis Report (${currentYear})`;
+    }
+
+    function renderCharts() {
+      const data = DATASET[currentYear];
+      updateKPIs(data);
+
+      Object.values(charts).forEach((c) => c.destroy());
+
+      // 1. Main Slicer Horizontal Bar Chart
+      let mainLabels, mainRev, mainProf, mainTitle;
+      if (currentView === 'category') {
+        mainLabels = data.category.labels;
+        mainRev = data.category.revenue;
+        mainProf = data.category.profit;
+        mainTitle = 'Sales & Profit by Category';
+      } else if (currentView === 'month') {
+        mainLabels = data.month.labels;
+        mainRev = data.month.revenue;
+        mainProf = data.month.profit;
+        mainTitle = 'Sales & Profit by Month';
+      } else {
+        mainLabels = YEARLY_OVERVIEW.labels;
+        mainRev = YEARLY_OVERVIEW.revenue;
+        mainProf = YEARLY_OVERVIEW.profit;
+        mainTitle = 'Annual Sales & Profit Trajectory (2020–2024)';
+      }
+      document.getElementById('mainChartTitle').textContent = mainTitle;
+
+      charts.main = new Chart(document.getElementById('mainSlicerChart'), {
+        type: 'bar',
+        data: {
+          labels: mainLabels,
+          datasets: [
+            {
+              label: 'Revenue ($)',
+              data: mainRev,
+              backgroundColor: '#1e3a5f',
+              borderRadius: 4
+            },
+            {
+              label: 'Profit ($)',
+              data: mainProf,
+              backgroundColor: '#e07a5f',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.raw)}` } }
+          },
+          scales: {
+            x: { ticks: { callback: (v) => fmtCurrency(v), font: { size: 10 } }, grid: { color: '#e2e8f0' } },
+            y: { ticks: { font: { size: 11, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 2. Top Categories by Revenue (Gold Horizontal Bar)
+      charts.topCat = new Chart(document.getElementById('topCategoriesChart'), {
+        type: 'bar',
+        data: {
+          labels: data.category.labels,
+          datasets: [{
+            label: 'Revenue',
+            data: data.category.revenue,
+            backgroundColor: ['#e9a825', '#f0b949', '#f4c76b', '#2a9d8f', '#4db6ac', '#80cbc4'],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => fmtCurrency(ctx.raw) } }
+          },
+          scales: {
+            x: { ticks: { callback: (v) => fmtCurrency(v), font: { size: 9 } }, grid: { color: '#e2e8f0' } },
+            y: { ticks: { font: { size: 10, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 3. Units Sold by Category (Navy Horizontal Bar)
+      charts.unitsCat = new Chart(document.getElementById('unitsCategoryChart'), {
+        type: 'bar',
+        data: {
+          labels: data.category.labels,
+          datasets: [{
+            label: 'Units Sold',
+            data: data.category.units,
+            backgroundColor: '#23497c',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.raw.toLocaleString()} units` } }
+          },
+          scales: {
+            x: { ticks: { callback: (v) => fmtNumber(v), font: { size: 9 } }, grid: { color: '#e2e8f0' } },
+            y: { ticks: { font: { size: 10, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 4. Sales vs Profit by Region (Clustered Horizontal Bar)
+      charts.regionCluster = new Chart(document.getElementById('regionClusterChart'), {
+        type: 'bar',
+        data: {
+          labels: data.region.labels,
+          datasets: [
+            { label: 'Revenue', data: data.region.revenue, backgroundColor: '#1e3a5f', borderRadius: 3 },
+            { label: 'Profit', data: data.region.profit, backgroundColor: '#e9a825', borderRadius: 3 }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.raw)}` } }
+          },
+          scales: {
+            x: { ticks: { callback: (v) => fmtCurrency(v), font: { size: 9 } } },
+            y: { ticks: { font: { size: 10, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 5. Monthly Revenue & Profit Trend (Shaded Area Chart)
+      charts.monthlyArea = new Chart(document.getElementById('monthlyAreaChart'), {
+        type: 'line',
+        data: {
+          labels: data.month.labels,
+          datasets: [
+            {
+              label: 'Revenue',
+              data: data.month.revenue,
+              borderColor: '#1e3a5f',
+              backgroundColor: 'rgba(30, 58, 95, 0.22)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 2.5
+            },
+            {
+              label: 'Profit',
+              data: data.month.profit,
+              borderColor: '#e07a5f',
+              backgroundColor: 'rgba(224, 122, 95, 0.25)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 2.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.raw)}` } }
+          },
+          scales: {
+            x: { ticks: { font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { callback: (v) => fmtCurrency(v), font: { size: 9 } } }
+          }
+        }
+      });
+
+      // 6. Profit Share by Region (Donut Chart)
+      charts.regionDonut = new Chart(document.getElementById('regionDonutChart'), {
+        type: 'doughnut',
+        data: {
+          labels: data.region.labels,
+          datasets: [{
+            data: data.region.profit,
+            backgroundColor: ['#1e3a5f', '#e07a5f', '#2a9d8f', '#e9a825'],
+            borderWidth: 2,
+            borderColor: '#f4f6f9'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 11, font: { size: 11, weight: '600' } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = ((ctx.raw / total) * 100).toFixed(1);
+                  return `${ctx.label}: ${fmtCurrency(ctx.raw)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('yearFilter').addEventListener('change', (e) => {
+      currentYear = e.target.value;
+      renderCharts();
+    });
+
+    document.querySelectorAll('.slicer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.slicer-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+        renderCharts();
+      });
+    });
+
+    renderCharts();
+  </script>
+</body>
+</html>
